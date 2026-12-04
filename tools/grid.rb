@@ -56,7 +56,7 @@ LAYOUT = {
   'la-patate-groove' => [
     ['new-patate-cover'],
     ['025fa049', [:video, 'la-patate-groove-2']],
-    [[:fit, 'fdbe6906', '#3d64d2', 0.9, '7% 0 7% 7%', 'right center'], [:fit, '8ba8d117', '#fdf1c7', 1.0]],
+    [[:fit, '8ba8d117', '#fdf1c7', 1.0], [:fit, 'fdbe6906', '#3d64d2', 0.9, '7% 0 7% 7%', 'right center']],
     [[:fit, 'ed70c31a', '#f987e3', 1.5], [:video, 'la-patate-groove-1']],
     ['936c457f']
   ],
