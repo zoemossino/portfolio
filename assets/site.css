@@ -221,6 +221,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .project-head .meta{margin:10px 0 14px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute-inv)}
   .project-head p+p:not(.meta){margin-top:10px}
   .index .thumb{display:block;grid-column:1/-1;width:100%;max-height:78vh;object-fit:cover;border-radius:10px;margin-bottom:14px;background:#111}
+  .index .thumb[style*="--mar"]{aspect-ratio:var(--mar)!important}
   .index a{grid-template-columns:2rem minmax(0,1fr);padding:18px 0 20px}
   .index .cat{grid-column:2;text-align:left;margin-top:6px}
   .preview{display:none}

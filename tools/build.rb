@@ -59,6 +59,9 @@ PAGES = [
 HOME_AR = { 'spottid' => 869.0 / 1053, 'cbre' => 695.0 / 767, 'olivas' => 1183.0 / 755, 'myreport' => 484.0 / 510,
             'meme-pas-sourd' => 818.0 / 989, 'galamoon' => 785.0 / 559, 'la-patate-groove' => 1080.0 / 645 }
 
+# Format des images de la liste sur téléphone, quand il doit différer (largeur / hauteur)
+HOME_MOBILE_AR = { 'olivas' => 1.1 }
+
 # Ordre des projets sur la page d'accueil
 HOME_ORDER = %w[cbre spottid olivas myreport meme-pas-sourd galamoon la-patate-groove]
 
@@ -238,7 +241,7 @@ rows = all.sort_by { |_, p| HOME_ORDER.index(p[:slug]) || 99 }.map do |pg, p|
   ar = format('%.4f', HOME_AR[p[:slug]] || 1.5)
   <<~HTML
     <li><a href="#{pg[:file]}##{p[:slug]}" data-cover="#{c}" data-ar="#{ar}">
-            <img class="thumb" src="#{c}" alt="" style="aspect-ratio:#{ar}" loading="#{n < 3 ? 'eager' : 'lazy'}" decoding="async">
+            <img class="thumb" src="#{c}" alt="" style="aspect-ratio:#{ar}#{HOME_MOBILE_AR[p[:slug]] ? ";--mar:#{HOME_MOBILE_AR[p[:slug]]}" : ""}" loading="#{n < 3 ? 'eager' : 'lazy'}" decoding="async">
             <span class="n">#{format('%02d', n)}</span><span class="name">#{h(p[:name])}</span><span class="cat">#{h(pg[:title])}</span>
           </a></li>
   HTML
