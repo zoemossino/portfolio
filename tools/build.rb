@@ -169,7 +169,7 @@ end
 
 def brand(current)
   cur = ->(f) { current == f ? ' aria-current="page"' : '' }
-  %(<div class="top"><a class="brand" href="about.html">#{NAME}</a><nav class="links" aria-label="Main"><a href="index.html"#{cur.call('index.html')}>Home</a><a class="m-only" href="about.html"#{cur.call('about.html')}>About</a><a href="mailto:#{EMAIL}">Contact</a></nav></div>)
+  %(<div class="top"><a class="brand" href="index.html">#{NAME}</a><nav class="links" aria-label="Main"><a href="index.html"#{cur.call('index.html')}>Home</a><a class="m-only" href="about.html"#{cur.call('about.html')}>About</a><a href="mailto:#{EMAIL}">Contact</a></nav></div>)
 end
 
 def head(title, desc, cover)
@@ -404,7 +404,7 @@ about = head("About — #{NAME}", "About #{NAME} — graphic designer and art di
           <div class="hero-bio">#{bio_html}</div>
         </div>
         <figure class="tile ab-photo"><img src="assets/img/about-photo.jpg?v=#{photo_v}" alt="Portrait of #{NAME}, laughing" decoding="async"></figure>
-        <div class="tile ab-kw"><div class="kw-reel" aria-hidden="true"><span class="kw-arrow">→</span><ul class="kw-list">#{(A[:keywords] * 3).map { |k| "<li>#{h(k)}</li>" }.join}</ul></div><ul class="kw" aria-label="Keywords">#{keywords}</ul></div>
+        <div class="tile ab-kw"><div class="kw-reel" aria-hidden="true"><svg class="kw-arrow" viewBox="0 0 16 16"><path d="M1.5 8h12.5M9.5 3.5 14 8l-4.5 4.5"/></svg><ul class="kw-list">#{(A[:keywords] * 3).map { |k| "<li>#{h(k)}</li>" }.join}</ul></div><ul class="kw" aria-label="Keywords">#{keywords}</ul></div>
       </section>
 
       <section class="project ab-sec" id="expertise" aria-label="What I do">
