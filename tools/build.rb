@@ -60,7 +60,19 @@ HOME_AR = { 'spottid' => 869.0 / 1053, 'cbre' => 695.0 / 767, 'olivas' => 1183.0
             'meme-pas-sourd' => 818.0 / 989, 'galamoon' => 785.0 / 559, 'la-patate-groove' => 1080.0 / 645 }
 
 # Ordre des projets sur la page d'accueil
-HOME_ORDER = %w[spottid cbre olivas myreport meme-pas-sourd galamoon la-patate-groove]
+HOME_ORDER = %w[cbre spottid olivas myreport meme-pas-sourd galamoon la-patate-groove]
+
+# Accueil en grille (« bento ») : place de chaque projet dans une grille de 12 colonnes,
+# [colonnes, rangées, grand bloc ?] — les grands blocs prennent toute la largeur sur téléphone
+BENTO = {
+  'cbre'             => ['1 / 8',  '1 / 5', true],
+  'spottid'          => ['8 / 13', '1 / 5', true],
+  'olivas'           => ['1 / 5',  '5 / 7'],
+  'myreport'         => ['1 / 5',  '7 / 9'],
+  'meme-pas-sourd'   => ['5 / 9',  '5 / 9', true],
+  'galamoon'         => ['9 / 13', '5 / 7'],
+  'la-patate-groove' => ['9 / 13', '7 / 9']
+}
 
 # Couleur du bouton de chaque catégorie quand on est dedans (nil = noir)
 CAT_COLOR = {
@@ -72,9 +84,9 @@ CAT_COLOR = {
 
 # Texte de présentation de la page d'accueil (HTML autorisé)
 INTRO = [
-  'Bonjour ! My name is Zoé Mossino, but everybody call me <strong>Zazou</strong>.',
-  'I am a <strong>graphic designer</strong> and <strong>artistic director</strong>. Inspired by <a href="https://letterboxd.com/zo_moss/" target="_blank" rel="noopener">movies</a>, furniture, <a href="https://open.spotify.com/playlist/0AR71CUG0xulv4rX8KRE00" target="_blank" rel="noopener">disco</a> and my friends.',
-  'Currently graphic designer at <a class="it-link" href="layout.html#cbre"><em>CBRE</em></a>, I make designs and layout remarkable and enjoyable.'
+  'Bonjour ! My name is <span class="nm">Zoé Mossino</span>, <br>but everybody calls me Zazou.',
+  'I am a <strong>graphic designer</strong> and <strong>artistic director</strong>. <br>Inspired by <a href="https://letterboxd.com/zo_moss/" target="_blank" rel="noopener">movies</a>, furniture, <a href="https://open.spotify.com/playlist/0AR71CUG0xulv4rX8KRE00" target="_blank" rel="noopener">disco</a> and my friends.',
+  'Currently graphic designer at <a class="it-link" href="layout.html#cbre"><em>CBRE</em></a>, I make designs <br>and layouts remarkable and enjoyable.'
 ]
 
 # Corrections manuelles de position (repère de la maquette d'origine), par début de nom de fichier
@@ -232,6 +244,22 @@ rows = all.sort_by { |_, p| HOME_ORDER.index(p[:slug]) || 99 }.map do |pg, p|
   HTML
 end.join('      ')
 
+# grille « bento » : mêmes projets, même ordre, un bloc image par projet
+k = 0
+boxes = all.sort_by { |_, p| HOME_ORDER.index(p[:slug]) || 99 }.map do |pg, p|
+  k += 1
+  col, row, big = BENTO[p[:slug]] || ['auto', 'auto', false]
+  # visuel propre à la grille s'il existe (assets/img/bento-<projet>.jpg), sinon celui de l'aperçu de la liste
+  pic = Dir[File.join(ROOT, 'assets', 'img', "bento-#{p[:slug]}.*")].first
+  pic = pic ? "assets/img/#{File.basename(pic)}?v=#{File.mtime(pic).to_i.to_s(36)}" : "assets/img/home-#{p[:slug]}.webp"
+  <<~HTML
+    <a class="box#{big ? ' big' : ''}" href="#{pg[:file]}##{p[:slug]}" style="--c:#{col};--r:#{row}">
+            <img src="#{pic}" alt="" loading="#{k < 3 ? 'eager' : 'lazy'}" decoding="async">
+            <span class="cap"><span class="n">#{format('%02d', k)}</span><span class="name">#{h(p[:name])}</span><span class="cat">#{h(pg[:title])}</span></span>
+          </a>
+  HTML
+end.join('      ')
+
 home = head("#{NAME} — Portfolio", "Portfolio of #{NAME} — branding, art direction, editorial and motion design.", img('1c04042c-c32d')) + <<~HTML
   <body class="home" id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -245,8 +273,16 @@ home = head("#{NAME} — Portfolio", "Portfolio of #{NAME} — branding, art dir
       </div>
       #{side_foot}
     </aside>
-    <main class="stage" id="main">
-      <p class="kicker"><span>Selected work</span><span>#{format('%02d', n)} projects</span></p>
+    <main class="stage" id="main" data-view="grid">
+      <script>try{var v=localStorage.getItem('home-view');if(v==='list'||v==='grid')document.getElementById('main').dataset.view=v}catch(e){}</script>
+      <div class="kicker"><span>Selected work<span class="cnt"> <i>·</i> #{format('%02d', n)} projects</span></span>
+        <div class="views" role="group" aria-label="Display mode">
+          <button type="button" data-set-view="grid" aria-label="Grid view"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>Grid</button>
+          <button type="button" data-set-view="list" aria-label="List view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h13M1.5 8h13M1.5 12.5h13"/></svg>List</button>
+        </div>
+      </div>
+      <div class="bento">
+        #{boxes}</div>
       <ol class="index">
         #{rows}</ol>
       <footer class="end">

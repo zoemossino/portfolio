@@ -32,7 +32,7 @@ LAYOUT = {
     [[:yt, 'l_hfX_Nky38']],
     ['new-spottid-encart-1', 'new-spottid-encart-2', 'new-spottid-encart-3'],
     ['new-spottid-mockup-1'],
-    ['new-spottid-mockup-2', 'new-spottid-cards'],
+    ['new-spottid-mockup-2-centre', 'new-spottid-cards'],
     ['new-spottid-boxes'],
     ['new-spottid-insta']
   ],
@@ -86,7 +86,7 @@ LAYOUT = {
 MOBILE = {
   'galamoon' => { full: %w[galamoon-cover new-galamoon-retro galamoon-2 galamoon-mouton],
                   before: { 'daaae6b1' => 'galamoon-mouton' } },
-  'spottid' => { full: %w[new-spottid-secu spottid-1 new-spottid-mockup-2 new-spottid-cards] },
+  'spottid' => { full: %w[new-spottid-secu spottid-1 new-spottid-mockup-2-centre new-spottid-cards] },
   'olivas' => { full: %w[new-olivas-logo b32ba7ec olivas-gif 06bfc348 new-olivas-variants new-olivas-can 16eb14b9 new-olivas-bag new-olivas-tshirt] },
   'meme-pas-sourd' => { full: %w[598d6bf6 6532a275-cbf8 6b90702b ae20e158 3db8e745 fa249b9f e519fc67 2143dc7e-9d50],
                         ratio: { '6532a275-cbf8' => 1.8 } },

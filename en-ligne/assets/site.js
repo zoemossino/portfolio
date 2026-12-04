@@ -4,7 +4,19 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---- apparition des visuels au scroll */
-  const items = $$('.tile');
+  const items = $$('.tile, .box');
+
+  /* ---- accueil : affichage en grille ou en liste (choix mémorisé) */
+  const stage = document.querySelector('.stage[data-view]');
+  if (stage) {
+    const sync = () => $$('[data-set-view]').forEach((x) => x.setAttribute('aria-pressed', String(stage.dataset.view === x.dataset.setView)));
+    sync();
+    $$('[data-set-view]').forEach((b) => b.addEventListener('click', () => {
+      stage.dataset.view = b.dataset.setView;
+      try { localStorage.setItem('home-view', b.dataset.setView); } catch (_) {}
+      sync();
+    }));
+  }
   if ('IntersectionObserver' in window && !reduce) {
     const io = new IntersectionObserver((entries) => {
       let n = 0;
