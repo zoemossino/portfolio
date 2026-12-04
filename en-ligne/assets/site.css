@@ -283,8 +283,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .kw-t{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
 /* liste qui défile vers le haut, un cran à la fois : le mot du centre est mis en avant par la flèche, les autres s’estompent */
 .kw-reel{--lh:1.22em;position:relative;height:calc(var(--lh) * 5);overflow:hidden;font-size:clamp(1.05rem,1.75vw,1.85rem);font-weight:400;letter-spacing:-.02em}
-/* flèche dessinée (le caractère « → » n’est pas dans la police chargée), centrée sur la hauteur des minuscules du mot en avant */
-.kw-arrow{position:absolute;left:0;top:calc(var(--lh) * 2 + .31em);width:.78em;height:.78em;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .4s var(--ease)}
+/* flèche dessinée (le caractère « → » n’est pas dans la police chargée), centrée sur la hauteur des majuscules du mot en avant, comme dans l’exemple */
+.kw-arrow{position:absolute;left:0;top:calc(var(--lh) * 2 + .12em);width:.78em;height:.78em;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .4s var(--ease)}
 .kw-list{transition:translate .55s var(--ease)}
 .kw-list li{line-height:var(--lh);white-space:nowrap;opacity:.12;transition:opacity .55s var(--ease),translate .55s var(--ease)}
 .kw-list li.d1{opacity:.42}
