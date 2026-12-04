@@ -3,8 +3,29 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---- page About : titres découpés en mots, qui montent un par un à l'apparition */
+  if (!reduce) {
+    $$('.split').forEach((el) => {
+      let i = 0;
+      const walk = (node) => [...node.childNodes].forEach((c) => {
+        if (c.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach((p) => {
+            if (!p) return;
+            if (/^\s+$/.test(p)) { frag.append(p); return; }
+            const w = document.createElement('span'), s = document.createElement('span');
+            w.className = 'w'; s.textContent = p; s.style.setProperty('--i', i++);
+            w.append(s); frag.append(w);
+          });
+          c.replaceWith(frag);
+        } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
+      });
+      walk(el);
+    });
+  }
+
   /* ---- apparition des visuels au scroll */
-  const items = $$('.tile, .box');
+  const items = $$('.tile, .box, .rv, .split');
 
   /* ---- accueil : affichage en grille ou en liste (choix mémorisé) */
   const stage = document.querySelector('.stage[data-view]');
@@ -25,11 +46,92 @@
         e.target.style.transitionDelay = `${Math.min(n++ * 70, 280)}ms`;
         e.target.classList.add('in');
         io.unobserve(e.target);
+        // le décalage ne sert qu'à l'apparition : on le retire pour que les survols restent immédiats
+        setTimeout(() => { e.target.style.transitionDelay = ''; }, 1400);
       });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
     items.forEach((el) => io.observe(el));
   } else {
     items.forEach((el) => el.classList.add('in'));
+  }
+
+  /* ---- page About : chiffres qui comptent jusqu'à leur valeur */
+  const nums = $$('.num[data-count]');
+  if (nums.length && 'IntersectionObserver' in window && !reduce) {
+    nums.forEach((el) => { el.textContent = '00'; });
+    const co = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      co.unobserve(e.target);
+      const el = e.target, end = +el.dataset.count, t0 = performance.now(), dur = 1400;
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / dur);
+        el.textContent = String(Math.round(end * (1 - (1 - p) ** 3))).padStart(2, '0');
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    nums.forEach((el) => co.observe(el));
+  }
+
+  /* ---- page About : mots-clés en liste qui défile vers le haut, un cran à la fois.
+     Le mot du centre est mis en avant (flèche, opaque), les voisins s'estompent ; le fond change de couleur à chaque cran.
+     La liste est écrite trois fois : quand on arrive au bout de la deuxième copie, on revient sans animation à la première. */
+  const kwBox = document.querySelector('.ab-kw');
+  const kwList = kwBox && kwBox.querySelector('.kw-list');
+  if (kwList) {
+    const items = [...kwList.children], n = items.length / 3;
+    const palette = [['#ff4800', '#fffdf4'], ['#1100ff', '#fffdf4'], ['#ff00d9', '#fffdf4'], ['#00dc00', '#0b0b0b'], ['#fffdf4', '#0b0b0b']];
+    let k = n, step = 0;
+    const place = () => {
+      kwList.style.translate = `0 calc(var(--lh) * ${2 - k})`;
+      items.forEach((li, i) => {
+        const d = Math.abs(i - k);
+        li.className = d === 0 ? 'on' : d === 1 ? 'd1' : d === 2 ? 'd2' : '';
+      });
+    };
+    const paint = () => {
+      const [bg, fg] = palette[step % palette.length];
+      kwBox.style.setProperty('--bg', bg);
+      kwBox.style.setProperty('--kt', fg);
+    };
+    place(); paint();
+    kwBox.classList.add('go');
+    if (!reduce) {
+      setInterval(() => {
+        if (document.hidden) return;
+        k += 1; step += 1;
+        place(); paint();
+        if (k >= 2 * n) {
+          setTimeout(() => {
+            kwList.classList.add('jump');
+            k -= n; place();
+            void kwList.offsetHeight; // applique la position sans animation avant de la réactiver
+            kwList.classList.remove('jump');
+          }, 650);
+        }
+      }, 1500);
+    }
+  }
+
+  /* ---- page About : la fin de la phrase « Let's talk about … » change toute seule */
+  const rot = document.querySelector('.rot[data-words]');
+  if (rot) {
+    const words = rot.dataset.words.split('|'), likes = $$('.likes li');
+    let k = 0;
+    const mark = () => likes.forEach((l, j) => l.classList.toggle('on', j === k));
+    mark();
+    if (!reduce) {
+      setInterval(() => {
+        if (document.hidden) return;
+        k = (k + 1) % words.length;
+        const old = rot.lastElementChild, nw = document.createElement('span');
+        nw.textContent = words[k]; nw.className = 'pre';
+        rot.append(nw);
+        requestAnimationFrame(() => requestAnimationFrame(() => { nw.classList.remove('pre'); old.classList.add('out'); }));
+        setTimeout(() => old.remove(), 800);
+        mark();
+      }, 2200);
+    }
   }
 
   /* ---- projet actif dans la barre latérale */

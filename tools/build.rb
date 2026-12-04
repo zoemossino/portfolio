@@ -92,6 +92,41 @@ INTRO = [
   'Currently graphic designer at <a class="it-link" href="layout.html#cbre"><em>CBRE</em></a>, I make designs <br>and layouts remarkable and enjoyable.'
 ]
 
+# ---------------------------------------------------------------- page About (repris du CV 2026)
+ABOUT = {
+  linkedin: 'https://www.linkedin.com/in/zo%C3%A9-mossino/',
+  # mots-clés tirés des projets du portfolio, affichés comme une liste dans un bloc
+  keywords: ['Branding', 'Visual identity', 'Logo design', 'Art direction', 'Campaigns', 'Packaging',
+             'Editorial design', 'Layout', 'Typography', 'Motion design', 'Video editing', 'Social media',
+             'Print', 'Web design', 'Shooting', 'Merch'],
+  # une carte par catégorie du site : texte et compétences
+  expertise: [
+    { file: 'branding.html', title: 'Branding', text: 'Identities built to live everywhere, from the logo to the last sticker.',
+      tags: ['Visual identity', 'Logo design', 'Packaging', 'Merch', 'Social media kit'] },
+    { file: 'art-direction.html', title: 'Art direction', text: 'Concepts and campaigns, from the first idea to the activation.',
+      tags: ['Concept', 'Campaign', 'Activation', 'Visual design', 'Product design'] },
+    { file: 'layout.html', title: 'Layout', text: 'Editorial design that makes complex content clear and enjoyable.',
+      tags: ['Editorial design', 'Brochures', 'Investment memorandum', 'Print and digital', 'Typography'] },
+    { file: 'corporate.html', title: 'Motion & content', text: 'Bringing a brand’s universe to life and keeping its identity in motion.',
+      tags: ['Motion design', 'Logo animation', 'Video editing', 'Ads', 'Product launch'] }
+  ],
+  work: [
+    { years: '2026 — now', org: 'CBRE Belgium', sector: 'Commercial real estate', role: 'Graphic designer',
+      desc: 'Design and layout of print and interactive books and brochures, online and offline media visuals, photo and video shooting and editing.',
+      link: ['layout.html#cbre', 'See the CBRE project'] },
+    { years: '2023 — 2025', org: 'MyReport', sector: 'BI software editor', role: 'Graphic designer',
+      desc: 'Visuals for marketing and communication, digital and print, project management, video editing and motion design.',
+      link: ['corporate.html#myreport', 'See the MyReport project'] }
+  ],
+  school: [
+    { years: '2023 — 2025', org: 'Sup de Pub', place: 'Paris', title: 'Artistic and Creative Director', level: 'Master' },
+    { years: '2020 — 2023', org: 'ICART', place: 'Paris', title: 'Artistic and Cultural Project Production and Distribution Manager', level: 'Bachelor' }
+  ],
+  tools: [['Ps', 'Photoshop'], ['Ai', 'Illustrator'], ['Id', 'InDesign'], ['Ae', 'After Effects'],
+          ['Pr', 'Premiere Pro'], ['Lr', 'Lightroom'], ['F', 'Figma'], ['✦', 'Claude Code & Gemini', 'AI']],
+  interests: ['music', 'cinema', 'interior design', 'food', 'quirky socks']
+}
+
 # Corrections manuelles de position (repère de la maquette d'origine), par début de nom de fichier
 OVERRIDES = {}
 
@@ -133,8 +168,8 @@ def nav(current)
 end
 
 def brand(current)
-  home = current == 'index.html' ? ' aria-current="page"' : ''
-  %(<div class="top"><a class="brand" href="index.html">#{NAME}</a><nav class="links" aria-label="Main"><a href="index.html"#{home}>Home</a><a href="mailto:#{EMAIL}">Contact</a></nav></div>)
+  cur = ->(f) { current == f ? ' aria-current="page"' : '' }
+  %(<div class="top"><a class="brand" href="about.html">#{NAME}</a><nav class="links" aria-label="Main"><a href="index.html"#{cur.call('index.html')}>Home</a><a class="m-only" href="about.html"#{cur.call('about.html')}>About</a><a href="mailto:#{EMAIL}">Contact</a></nav></div>)
 end
 
 def head(title, desc, cover)
@@ -272,7 +307,7 @@ home = head("#{NAME} — Portfolio", "Portfolio of #{NAME} — branding, art dir
       #{nav('index.html')}
       <div class="side-body hello">
         <h1>Zoé<br>Mossino</h1>
-        <div class="bio">#{INTRO.map { |t| "<p>#{t}</p>" }.join}</div>
+        <div class="bio">#{INTRO.each_with_index.map { |t, i| "<p>#{i.zero? ? t.sub('Bonjour ! ', 'Bonjour ! <a class="about-btn about-in" href="about.html">About me <span aria-hidden="true">→</span></a><br class="m-br">').sub('Zazou', '<a class="zz" href="about.html"><i>Zazou</i></a>') : t}</p>" }.join}<a class="about-btn" href="about.html">About me <span aria-hidden="true">→</span></a></div>
       </div>
       #{side_foot}
     </aside>
@@ -303,6 +338,117 @@ home = head("#{NAME} — Portfolio", "Portfolio of #{NAME} — branding, art dir
 HTML
 File.write(File.join(ROOT, 'index.html'), home)
 puts '✓ index.html'
+
+# ---------------------------------------------------------------- about
+# Page en blocs (« bento ») comme les pages projets : mêmes tuiles, mêmes espacements de 6 px.
+A = ABOUT
+label = ->(text, color, dark = false) { %(<span class="lbl" style="--lc:#{color}#{dark ? ';--lt:var(--ink)' : ''}">#{h(text)}</span>) }
+head_tile = ->(lbl, title, id = nil) { %(<header class="ab-head"#{id ? %( id="#{id}") : ''}>#{lbl}<h2 class="split">#{title}</h2></header>) }
+sec_index = [['hello', 'Hello', 'Who I am, in a few words.'], ['expertise', 'What I do', 'Four fields, one eye.'],
+             ['path', 'Path', 'Where I work, where I studied.'], ['tools', 'Tools', 'Software I use every day.'],
+             ['offscreen', 'Off screen', 'A common point? Let’s talk.']]
+about_plist = sec_index.each_with_index.map do |(id, t, d), i|
+  %(<li><a href="##{id}" data-spy="#{id}"><span class="n">#{format('%02d', i + 1)}</span><span class="t">#{t}</span></a><div class="d"><div><p>#{h(d)}</p></div></div></li>)
+end.join("\n          ")
+keywords = A[:keywords].map { |k| "<li>#{h(k)}</li>" }.join
+# présentation sans retours à la ligne, liens soulignés de couleur (une couleur de catégorie par lien)
+link_n = -1
+bio_html = INTRO[1..].map { |t| "<p>#{t.gsub(' <br>', ' ').gsub('<br>', '')}</p>" }.join
+# couleur au survol de chaque lien de la présentation : movies orange, disco vert (plus lisible que le bleu sur fond sombre), CBRE rose
+LINK_COLORS = ['#ff4800', '#00dc00', '#ff00d9']
+bio_html = bio_html.gsub('<a ') { link_n += 1; %(<a style="--uc:#{LINK_COLORS[link_n % LINK_COLORS.size]}" ) }
+expertise = A[:expertise].map do |e|
+  dark = e[:file] == 'corporate.html' ? ';--ct:var(--ink)' : ''
+  tags = e[:tags].each_with_index.map { |t, i| %(<li style="--i:#{i}">#{h(t)}</li>) }.join
+  %(<li class="tile xcard" style="--cc:#{CAT_COLOR[e[:file]]}#{dark}">
+            <h3><a href="#{e[:file]}">#{h(e[:title])}<i aria-hidden="true">→</i></a></h3>
+            <p class="xt">#{h(e[:text])}</p>
+            <ul class="tags">#{tags}</ul>
+          </li>)
+end.join("\n        ")
+entry = ->(cls, years, org, sub, body) {
+  %(<article class="xp #{cls}"><p class="yr">#{h(years)}</p><h3>#{h(org)}</h3><p class="sub">#{h(sub)}</p><div class="body">#{body}</div></article>)
+}
+work = A[:work].map do |w|
+  more = w[:link] ? %(<a class="see" href="#{w[:link][0]}">#{h(w[:link][1])} <span aria-hidden="true">→</span></a>) : ''
+  entry.call('w', w[:years], w[:org], w[:sector], %(<p class="role">#{h(w[:role])}</p><p>#{h(w[:desc])}</p>#{more}))
+end
+school = A[:school].map do |s|
+  entry.call('s', s[:years], s[:org], s[:place], %(<p class="role">#{h(s[:title])}</p><p>#{h(s[:level])}</p>))
+end
+# rangées alignées deux à deux : expérience à gauche, formation à droite
+path_w = %(<div class="tile xcol w">#{work.join}</div>)
+path_s = %(<div class="tile xcol s">#{school.join}</div>)
+tool_colors = CAT_COLOR.values
+tools = A[:tools].each_with_index.map do |(ab, name, tag), i|
+  dark = tool_colors[i % tool_colors.size] == CAT_COLOR['corporate.html'] ? ';--bt:var(--ink)' : ''
+  %(<li class="tile tool" style="--tc:#{tool_colors[i % tool_colors.size]}#{dark}"><span class="badge">#{h(ab)}</span><span class="tn">#{tag ? "<em>#{h(tag)}</em>" : ''}#{h(name)}</span></li>)
+end.join
+interests = A[:interests]
+photo_v = File.mtime(File.join(IMG, 'about-photo.jpg')).to_i.to_s(36)
+
+about = head("About — #{NAME}", "About #{NAME} — graphic designer and art director based in Brussels: experience, education and tools.", 'assets/img/about-photo.jpg') + <<~HTML
+  <body class="work about" id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="side">
+      #{brand('about.html')}
+      #{nav('about.html')}
+      <div class="side-body ab-side"><div class="side-reach"><p>Let’s work together</p><a class="mail" href="mailto:#{EMAIL}">#{EMAIL}</a><a class="in-link" href="#{A[:linkedin]}" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a></div></div>
+      #{side_foot}
+    </aside>
+    <main class="stage" id="main">
+      <section class="project ab-top" id="hello" aria-label="Hello">
+        <div class="tile ab-intro">
+          <h2 class="split">#{INTRO[0].sub('Zazou', '<em>Zazou</em>').sub('Bonjour ! My', 'Bonjour ! <br>My')}</h2>
+          <div class="hero-bio">#{bio_html}</div>
+        </div>
+        <figure class="tile ab-photo"><img src="assets/img/about-photo.jpg?v=#{photo_v}" alt="Portrait of #{NAME}, laughing" decoding="async"></figure>
+        <div class="tile ab-kw"><div class="kw-reel" aria-hidden="true"><span class="kw-arrow">→</span><ul class="kw-list">#{(A[:keywords] * 3).map { |k| "<li>#{h(k)}</li>" }.join}</ul></div><ul class="kw" aria-label="Keywords">#{keywords}</ul></div>
+      </section>
+
+      <section class="project ab-sec" id="expertise" aria-label="What I do">
+        #{head_tile.call(label.call('What I do', '#fffdf4', true), 'Four fields, one eye.')}
+        <ul class="xgrid">
+        #{expertise}</ul>
+      </section>
+
+      <section class="project ab-sec" id="path" aria-label="Experience and education">
+        <div class="path">
+        #{head_tile.call(label.call('Work experience', CAT_COLOR['branding.html']), 'Past &amp; present adventures, future ones loading<span class="dots" aria-hidden="true"><b>.</b><b>.</b><b>.</b></span>', 'experience').sub('class="ab-head"', 'class="ab-head hw"')}
+        #{head_tile.call(label.call('Education', CAT_COLOR['art-direction.html']), 'Culture first, then creative direction.', 'education').sub('class="ab-head"', 'class="ab-head hs"')}
+        #{path_w}
+        #{path_s}
+        </div>
+      </section>
+
+      <section class="project ab-sec" id="tools" aria-label="Tools">
+        #{head_tile.call(label.call('Software skills', CAT_COLOR['corporate.html'], true), 'My everyday toolbox.')}
+        <ul class="tools">#{tools}</ul>
+      </section>
+
+      <section class="project ab-sec" id="offscreen" aria-label="Off screen">
+        <div class="ab-end">
+          #{label.call('A common point?', CAT_COLOR['layout.html'])}
+          <h2 class="rot-line">Let’s talk about <span class="rot" data-words="#{h(interests.join('|'))}"><span>#{h(interests.first)}</span></span></h2>
+          <div class="reach">
+            <p>Let’s work together</p>
+            <a class="mail" href="mailto:#{EMAIL}">#{EMAIL}</a>
+            <a class="in-link" href="#{A[:linkedin]}" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <footer class="end ab-foot">
+        <p class="copy">© #{YEAR} #{NAME}<a href="#{CV}" target="_blank" rel="noopener">Download my CV ↗</a></p>
+      </footer>
+    </main>
+  </div>
+  </body>
+  </html>
+HTML
+File.write(File.join(ROOT, 'about.html'), about)
+puts '✓ about.html'
 
 nf = head("Page not found — #{NAME}", 'Page not found.', img('1c04042c-c32d')) + <<~HTML
   <body class="home nf" id="top">
